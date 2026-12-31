@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function ok() {
+      return request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email.matches('.*@(student[.])?umt[.]edu[.]pk');
+    }
+    function admin() {
+      return ok() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function shared(col) {
+      return col in ['posts', 'comments', 'resources', 'questions', 'answers', 'issues'];
+    }
+    match /users/{uid} {
+      allow read: if ok() && (uid == request.auth.uid || admin());
+      allow create: if ok() && uid == request.auth.uid && request.resource.data.role == 'student';
+      allow update: if ok() && uid == request.auth.uid && request.resource.data.role == resource.data.role;
+    }
+    match /courses/{id} {
+      allow read: if ok();
+      allow write: if admin();
+    }
+    match /{col}/{id} {
+      allow read: if ok() && shared(col);
+      allow create: if ok() && shared(col) && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.title.size() >= 3
+        && (col != 'issues' || request.resource.data.status == 'Open');
+      allow update: if ok() && shared(col) && request.resource.data.authorId == resource.data.authorId
+        && (admin() || (resource.data.authorId == request.auth.uid
+          && (col != 'issues' || request.resource.data.status == resource.data.status)));
+      allow delete: if ok() && shared(col) && (resource.data.authorId == request.auth.uid || admin());
+    }
+  }
+}

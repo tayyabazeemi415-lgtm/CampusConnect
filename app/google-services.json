@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "685463987588",
+    "project_id": "campusconnect-bf07a",
+    "storage_bucket": "campusconnect-bf07a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685463987588:android:2894f16399b34aca6929d1",
+        "android_client_info": {
+          "package_name": "com.campusconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhfey5TEUHels6Svwxg49SC6Gbadv1_n8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
